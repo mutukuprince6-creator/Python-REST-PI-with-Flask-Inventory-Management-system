@@ -23,3 +23,11 @@ def test_fetch_by_name(mock_get):
     mock_get.return_value.json.return_value = {"products": [{"product_name": "Search Mock"}]}
     res = of_fetcher.fetch_product_by_barcode_or_name('Almond')
     assert res['status'] == 1
+
+
+@patch('of_fetcher.requests.get')
+def test_of_fetcher_timeout(mock_get):
+    from requests.exceptions import Timeout
+    mock_get.side_effect = Timeout()
+    res = of_fetcher.fetch_product_by_barcode_or_name('000')
+    assert res is None
