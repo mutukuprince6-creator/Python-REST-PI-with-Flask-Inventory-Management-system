@@ -42,3 +42,23 @@ def test_update_and_delete(client):
     resp2 = client.delete('/inventory/1')
     assert resp2.status_code == 200
     assert client.get('/inventory/1').status_code == 404
+
+
+def test_db_mode(tmp_path, client):
+    # Enable DB mode
+    import os
+    os.environ['USE_DB'] = '1'
+    db_file = tmp_path / 'test.db'
+    os.environ['DB_PATH'] = str(db_file)
+
+    # Create via API
+    resp = client.post('/inventory', json={"name": "DB Item", "price": 5.0, "stock": 2})
+    assert resp.status_code == 201
+    data = resp.get_json()
+    assert data['id'] == 1
+
+    # Get it
+    resp2 = client.get('/inventory/1')
+    assert resp2.status_code == 200
+    assert resp2.get_json()['name'] == 'DB Item'
+
